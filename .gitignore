@@ -1,0 +1,18 @@
+# Local market data. The package src/hfalpha/data stays in version control.
+/data/
+/reports/
+/demo-output/
+
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+.coverage
+.coverage.*
+htmlcov/
+.DS_Store
+.env
+.env.*

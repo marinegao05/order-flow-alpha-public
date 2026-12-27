@@ -1,0 +1,48 @@
+# Historical experiment. Fees below are one-way scenarios in basis points.
+data:
+  market: futures/um          # USD-M perpetual futures
+  base_url: https://data.binance.vision/data
+  symbols: [BTCUSDT, ETHUSDT]
+  start: "2023-06-01"
+  end: "2024-03-30"        # daily bookTicker archives stop here
+  raw_dir: data/raw
+  grid_dir: data/grid-v2
+  keep_raw: false             # delete the zip once converted (disk control)
+
+grid:
+  # Primary research resolution. 100 ms holds ~17 book updates for BTCUSDT,
+  # so within-bucket order-flow aggregation is statistically meaningful while
+  # keeping 300 trading days tractable (864k rows/day instead of 15M).
+  bucket_ms: 100
+
+instrument:
+  # Contract specs, used for tick-normalisation and cost modelling.
+  BTCUSDT:
+    tick_size: 0.1
+    fee_taker_bps: 5.0
+    fee_maker_bps: 2.0
+  ETHUSDT:
+    tick_size: 0.01
+    fee_taker_bps: 5.0
+    fee_maker_bps: 2.0
+
+labels:
+  # Forward micro-price returns. Micro-price (size-weighted mid) rather than
+  # mid-price avoids the spurious negative autocorrelation that bid-ask bounce
+  # induces in mid-price returns at sub-second horizons.
+  horizons_ms: [100, 500, 1000, 5000, 30000, 60000]
+
+evaluation:
+  # Split dates for training-only scaling and separate per-period summaries.
+  train_end: "2023-11-30"
+  valid_end: "2024-02-14"     # test = 2024-02-15 .. 2024-03-30
+  # Evaluation blocks. 4 h is ~22x the longest factor-plus-label memory
+  # (600 s window + 60 s horizon), so purged blocks are close to independent.
+  block_ms: 14400000
+  bootstrap_reps: 1000
+  boot_mean_block: 6          # stationary-bootstrap mean block, in 4h blocks (~1 day)
+
+backtest:
+  # Both order types use this delay. Override for sensitivity runs.
+  latency_ms: [0, 100, 200, 500]
+  default_latency_ms: 100
